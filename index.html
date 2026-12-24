@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1518" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef3f3" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Arc</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header><img src="icons/icon.svg" alt="" width="32" height="32"><h1>Arc</h1></header>
+
+  <form class="panel" id="entry" novalidate>
+    <div class="row">
+      <label>Date<input type="date" id="date"></label>
+      <label>Weight (kg)<input type="text" id="kg" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <button class="btn primary" id="save">Save</button>
+    <p class="small" id="msg" aria-live="polite"></p>
+  </form>
+
+  <section class="panel">
+    <div class="seg" id="range">
+      <button type="button" data-days="30" aria-pressed="true">Month</button>
+      <button type="button" data-days="365" aria-pressed="false">Year</button>
+      <button type="button" data-days="0" aria-pressed="false">All</button>
+    </div>
+    <p id="readout" class="num" aria-live="polite"></p>
+    <svg id="chart" role="img" aria-label="Weight readings and trend line"></svg>
+    <p class="small">Dots are daily readings. The line is the smoothed trend.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Recent readings</h2>
+    <ul id="list"></ul>
+  </section>
+
+  <details class="panel">
+    <summary>Sync between devices</summary>
+    <p class="small">Use a private repository and a fine-grained token for that repository only, with “Contents: read and write”.</p>
+    <label>Repository<input type="text" id="repo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Token<input type="password" id="token" autocomplete="off"></label>
+    <button type="button" class="btn primary" id="sync-save">Save and sync</button>
+    <button type="button" class="btn quiet" id="sync-off">Turn sync off</button>
+    <p class="small" id="sync-msg" aria-live="polite"></p>
+  </details>
+</main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
