@@ -16,6 +16,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
 li:first-child { border-top: 0; }
 li span { flex: 1; }
+#save:disabled { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--line); cursor: default; }
 li .btn { padding: 8px 10px; }
 summary { cursor: pointer; font-weight: 600; }
 details[open] { gap: 12px; }

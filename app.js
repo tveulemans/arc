@@ -24,6 +24,16 @@
   function fill() {
     const e = data[$('date').value];
     $('kg').value = e && e.kg !== null ? String(e.kg) : '';
+    state();
+  }
+
+  /* The button says whether the chosen day is new, already saved, or being changed. */
+  function state() {
+    const e = data[$('date').value];
+    const had = Boolean(e) && e.kg !== null;
+    const unchanged = had && C.parseKg($('kg').value) === e.kg;
+    $('save').textContent = unchanged ? '✓ Saved' : had ? 'Update' : 'Save';
+    $('save').disabled = unchanged;
   }
 
   function svg(tag, attrs, text) {
@@ -70,6 +80,7 @@
   }
 
   function render() {
+    state();
     const all = C.trend(C.readings(data));
     chart(all);
     const ul = $('list');
@@ -136,7 +147,7 @@
     const d = $('date').value, kg = C.parseKg($('kg').value);
     if (!d || d > today()) { $('msg').textContent = 'Choose today or an earlier date.'; return; }
     if (kg === null) { $('msg').textContent = 'Enter a weight in kg, for example 70,5.'; return; }
-    $('msg').textContent = 'Saved.';
+    $('msg').textContent = '';
     if (!set(d, kg)) $('msg').textContent = 'This browser could not store the reading.';
     $('kg').blur();
     if (d !== today()) $('msg').textContent = 'Saved ' + nice(d) + '.';
@@ -144,6 +155,7 @@
     fill();
   };
   $('more').onclick = () => { showAll = !showAll; render(); };
+  $('kg').oninput = () => { $('msg').textContent = ''; state(); };
   $('date').onchange = () => { $('msg').textContent = ''; fill(); };
   for (const b of $('range').children) b.onclick = () => {
     days = Number(b.dataset.days);
