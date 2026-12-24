@@ -18,3 +18,10 @@ test('merge keeps the newest change, including a deletion', () => {
   assert.ok(C.same(C.merge(a, b), C.merge(b, a)));
   assert.strictEqual(C.readings(C.merge(a, b)).length, 0);
 });
+test('axis steps are round and enclose the values', () => {
+  assert.deepStrictEqual(C.ticks(85.5, 85.5), [85, 85.5, 86]);
+  const t = C.ticks(69.4, 71.3);
+  assert.deepStrictEqual(t, [69, 69.5, 70, 70.5, 71, 71.5]);
+  const wide = C.ticks(70, 95);
+  assert.ok(wide[0] <= 70 && wide[wide.length - 1] >= 95 && wide.length <= 6);
+});

@@ -39,7 +39,16 @@
     const s = (o) => JSON.stringify(Object.keys(o || {}).sort().map((d) => [d, o[d].kg, o[d].t]));
     return s(a) === s(b);
   };
-  const api = { dayNum, parseKg, readings, trend, merge, same };
+  /* Round axis steps that enclose the values, with at most five intervals. */
+  function ticks(min, max) {
+    for (const step of [0.5, 1, 2, 5, 10, 20, 50, 100]) {
+      const lo = Math.floor((min - 0.2) / step) * step, hi = Math.ceil((max + 0.2) / step) * step;
+      const n = Math.round((hi - lo) / step);
+      if (n <= 5) return Array.from({ length: n + 1 }, (_, i) => lo + i * step);
+    }
+    return [min, max];
+  }
+  const api = { ticks, dayNum, parseKg, readings, trend, merge, same };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArcCore = api;
 })(typeof self !== 'undefined' ? self : this);

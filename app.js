@@ -53,12 +53,12 @@
     const first = days ? end - days + 1 : list[0].day;
     const last = Math.max(end, list[list.length - 1].day);
     const values = list.flatMap((r) => [r.kg, r.trend]);
-    let lo = Math.floor(Math.min(...values) - 0.5), hi = Math.ceil(Math.max(...values) + 0.5);
+    const marks = C.ticks(Math.min(...values), Math.max(...values));
+    const lo = marks[0], hi = marks[marks.length - 1];
     const x = (day) => L + (W - L - R) * (last === first ? 0.5 : (day - first) / (last - first));
     const y = (v) => T + (H - T - B) * (hi - v) / (hi - lo);
     el.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    for (let i = 0; i <= 3; i++) {
-      const v = lo + (hi - lo) * i / 3;
+    for (const v of marks) {
       el.append(svg('line', { class: 'grid', x1: L, x2: W - R, y1: y(v), y2: y(v) }), svg('text', { x: 0, y: y(v) + 4 }, Number.isInteger(v) ? v : one(v)));
     }
     const label = (day) => new Date(day * 86400000).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC', month: 'short' }, last - first > 200 ? { year: '2-digit' } : { day: 'numeric' }));
