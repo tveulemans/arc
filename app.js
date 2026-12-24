@@ -8,7 +8,7 @@
 
   let data = read(LS_DATA, {});
   const cfg = Object.assign({ token: '', repo: 'tveulemans/arc-data' }, read(LS_SYNC, {}));
-  let days = 30, syncing = false, again = false;
+  let days = 30, showAll = false, syncing = false, again = false;
 
   const today = () => { const n = new Date(); return new Date(n - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const nice = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -74,18 +74,31 @@
     chart(all);
     const ul = $('list');
     ul.textContent = '';
-    for (const r of all.slice(-7).reverse()) {
+    $('more').hidden = all.length <= 7;
+    $('more').textContent = showAll ? 'Show fewer' : 'Show all ' + all.length;
+    for (const r of (showAll ? all.slice() : all.slice(-7)).reverse()) {
       const li = document.createElement('li');
       const span = document.createElement('span');
       span.textContent = nice(r.d);
       const b = document.createElement('b');
       b.className = 'num';
       b.textContent = one(r.kg) + ' kg';
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'btn quiet'; edit.textContent = 'Edit';
+      edit.setAttribute('aria-label', 'Edit reading of ' + nice(r.d));
+      edit.onclick = () => {
+        $('date').value = r.d;
+        fill();
+        $('msg').textContent = 'Editing ' + nice(r.d) + '. Change the weight and save.';
+        $('entry').scrollIntoView();
+        $('kg').focus();
+        $('kg').select();
+      };
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'btn quiet'; del.textContent = 'Delete';
       del.setAttribute('aria-label', 'Delete reading of ' + nice(r.d));
       del.onclick = () => { if (confirm('Delete the reading of ' + nice(r.d) + '?')) { set(r.d, null); fill(); } };
-      li.append(span, b, del);
+      li.append(span, b, edit, del);
       ul.append(li);
     }
   }
@@ -126,7 +139,11 @@
     $('msg').textContent = 'Saved.';
     if (!set(d, kg)) $('msg').textContent = 'This browser could not store the reading.';
     $('kg').blur();
+    if (d !== today()) $('msg').textContent = 'Saved ' + nice(d) + '.';
+    $('date').value = today();
+    fill();
   };
+  $('more').onclick = () => { showAll = !showAll; render(); };
   $('date').onchange = () => { $('msg').textContent = ''; fill(); };
   for (const b of $('range').children) b.onclick = () => {
     days = Number(b.dataset.days);
