@@ -7,8 +7,8 @@ test('parses comma and point, rejects nonsense', () => {
   assert.strictEqual(C.parseKg('70.5'), 70.5);
   for (const s of ['', 'abc', '7', '999', '70.555']) assert.strictEqual(C.parseKg(s), null);
 });
-test('trend moves 10% a day and allows for gaps', () => {
-  const t = C.trend(C.readings({ '2026-01-01': { kg: 100, t: 1 }, '2026-01-02': { kg: 90, t: 1 }, '2026-01-04': { kg: 99, t: 1 } }));
+test('plain trend moves by alpha a day and allows for gaps', () => {
+  const t = C.trend(C.readings({ '2026-01-01': { kg: 100, t: 1 }, '2026-01-02': { kg: 90, t: 1 }, '2026-01-04': { kg: 99, t: 1 } }), 0.1, false);
   assert.ok(Math.abs(t[1].trend - 99) < 1e-9);
   assert.ok(Math.abs(t[2].trend - 99) < 1e-9);
 });
@@ -24,4 +24,9 @@ test('axis steps are round and enclose the values', () => {
   assert.deepStrictEqual(t, [69, 69.5, 70, 70.5, 71, 71.5]);
   const wide = C.ticks(70, 95);
   assert.ok(wide[0] <= 70 && wide[wide.length - 1] >= 95 && wide.length <= 6);
+});
+test('fair weighting keeps the trend nearer the newer of two readings', () => {
+  const list = C.readings({ '2026-01-01': { kg: 86, t: 1 }, '2026-01-02': { kg: 85, t: 1 } });
+  assert.ok(Math.abs(C.trend(list)[1].trend - 85.4286) < 1e-3);
+  assert.ok(Math.abs(C.trend(list, 0.25, false)[1].trend - 85.75) < 1e-9);
 });

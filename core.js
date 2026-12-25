@@ -15,11 +15,17 @@
     return Object.keys(data).filter((d) => data[d] && typeof data[d].kg === 'number').sort()
       .map((d) => ({ d, day: dayNum(d), kg: data[d].kg }));
   }
-  /* Exponential smoothing that allows for gaps: each elapsed day closes 10% of the distance. */
-  function trend(list) {
-    let v = null, last = 0;
+  /* Exponential moving average. alpha is the weight of one day; gaps count as elapsed days.
+   * With fair set, weights are divided by their total, so the first reading does not dominate. */
+  function trend(list, alpha = 0.25, fair = true) {
+    let sum = 0, weight = 0, v = null, last = 0;
     return list.map((r) => {
-      v = v === null ? r.kg : v + (r.kg - v) * (1 - Math.pow(0.9, r.day - last));
+      const keep = Math.pow(1 - alpha, r.day - last);
+      if (fair) {
+        sum = sum * keep + r.kg;
+        weight = weight * keep + 1;
+        v = sum / weight;
+      } else v = v === null ? r.kg : v + (r.kg - v) * (1 - keep);
       last = r.day;
       return Object.assign({ trend: v }, r);
     });

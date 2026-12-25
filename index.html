@@ -35,6 +35,17 @@
     <p id="readout" class="num" aria-live="polite"></p>
     <svg id="chart" role="img" aria-label="Weight readings and trend line"></svg>
     <p class="small">Dots are daily readings. The line is the smoothed trend.</p>
+    <details id="trend-settings">
+      <summary class="small">Trend settings</summary>
+      <div class="opt"><span class="small">Daily weight</span>
+        <div class="seg" id="alpha" role="group" aria-label="Daily weight">
+          <button type="button" data-alpha="0.1">10%</button>
+          <button type="button" data-alpha="0.25">25%</button>
+          <button type="button" data-alpha="0.5">50%</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="fair">Balance early readings</label>
+    </details>
   </section>
 
   <section class="panel">

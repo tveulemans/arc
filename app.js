@@ -2,12 +2,13 @@
   'use strict';
   const C = ArcCore;
   const $ = (id) => document.getElementById(id);
-  const LS_DATA = 'arc.data', LS_SYNC = 'arc.sync';
+  const LS_DATA = 'arc.data', LS_SYNC = 'arc.sync', LS_TREND = 'arc.trend';
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
   let data = read(LS_DATA, {});
   const cfg = Object.assign({ token: '', repo: 'tveulemans/arc-data' }, read(LS_SYNC, {}));
+  const smooth = Object.assign({ alpha: 0.25, fair: true }, read(LS_TREND, {}));
   let days = 30, showAll = false, syncing = false, again = false;
 
   const today = () => { const n = new Date(); return new Date(n - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -81,7 +82,7 @@
 
   function render() {
     state();
-    const all = C.trend(C.readings(data));
+    const all = C.trend(C.readings(data), smooth.alpha, smooth.fair);
     chart(all);
     const ul = $('list');
     ul.textContent = '';
@@ -162,6 +163,19 @@
     for (const o of $('range').children) o.setAttribute('aria-pressed', String(o === b));
     render();
   };
+  function showSmooth() {
+    for (const b of $('alpha').children) b.setAttribute('aria-pressed', String(Number(b.dataset.alpha) === smooth.alpha));
+    $('fair').checked = smooth.fair;
+  }
+  function setSmooth(change) {
+    Object.assign(smooth, change);
+    write(LS_TREND, smooth);
+    showSmooth();
+    render();
+  }
+  for (const b of $('alpha').children) b.onclick = () => setSmooth({ alpha: Number(b.dataset.alpha) });
+  $('fair').onchange = () => setSmooth({ fair: $('fair').checked });
+  showSmooth();
   $('sync-save').onclick = () => {
     const repo = $('repo').value.trim(), token = $('token').value.trim() || cfg.token;
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $('sync-msg').textContent = 'Enter the repository as owner/name, and a token.'; return; }
