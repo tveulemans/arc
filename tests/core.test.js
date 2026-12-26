@@ -30,3 +30,10 @@ test('fair weighting keeps the trend nearer the newer of two readings', () => {
   assert.ok(Math.abs(C.trend(list)[1].trend - 85.4286) < 1e-3);
   assert.ok(Math.abs(C.trend(list, 0.25, false)[1].trend - 85.75) < 1e-9);
 });
+test('curve passes through the points without overshooting', () => {
+  const d = C.curve([[0, 10], [3, 0], [6, 0], [9, 5]]);
+  const ys = d.slice(1).split(/[C ]/).map(Number).filter((_, i) => i % 2);
+  assert.ok(Math.min(...ys) >= 0 && Math.max(...ys) <= 10);
+  assert.ok(d.startsWith('M0 10C') && d.endsWith(' 9 5'));
+  assert.strictEqual(C.curve([[1, 2]]), 'M1 2');
+});

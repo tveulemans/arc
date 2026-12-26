@@ -66,7 +66,7 @@
     el.append(svg('text', { x: L, y: H - 6 }, label(first)), svg('text', { x: W - R, y: H - 6, 'text-anchor': 'end' }, label(last)));
     const radius = list.length > 120 ? 1.5 : 3;
     for (const r of list) el.append(svg('circle', { class: 'dot', cx: x(r.day), cy: y(r.kg), r: radius }));
-    el.append(svg('path', { class: 'line', d: list.map((r, i) => (i ? 'L' : 'M') + x(r.day) + ' ' + y(r.trend)).join('') + (list.length === 1 ? 'h0.01' : '') }));
+    el.append(svg('path', { class: 'line', d: C.curve(list.map((r) => [x(r.day), y(r.trend)])) + (list.length === 1 ? 'h0.01' : '') }));
     const mark = svg('circle', { class: 'pick', r: 6 });
     el.append(mark);
     const show = (r) => {
