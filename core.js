@@ -54,19 +54,18 @@
     }
     return [min, max];
   }
-  /* SVG path through [x, y] points (x rising): a monotone cubic, so the curve never overshoots them. */
+  /* SVG path for [x, y] points (x rising): a cubic B-spline. Direction and bend change gradually, with no
+   * corners and no overshoot. It starts and ends on the end points and passes close to the others. */
   function curve(p) {
     if (!p.length) return '';
-    const s = [];
-    for (let i = 1; i < p.length; i++) s.push((p[i][1] - p[i - 1][1]) / (p[i][0] - p[i - 1][0] || 1));
-    const m = p.map((_, i) => {
-      const a = i ? s[i - 1] : s[0], b = i < s.length ? s[i] : s[s.length - 1];
-      return a * b > 0 ? 2 * a * b / (a + b) : 0;
-    });
     let d = 'M' + p[0][0] + ' ' + p[0][1];
-    for (let i = 1; i < p.length; i++) {
-      const h = (p[i][0] - p[i - 1][0]) / 3;
-      d += 'C' + (p[i - 1][0] + h) + ' ' + (p[i - 1][1] + m[i - 1] * h) + ' ' + (p[i][0] - h) + ' ' + (p[i][1] - m[i] * h) + ' ' + p[i][0] + ' ' + p[i][1];
+    if (p.length < 2) return d;
+    const n = p.length;
+    const q = [[0, 1].map((k) => 2 * p[0][k] - p[1][k]), ...p, [0, 1].map((k) => 2 * p[n - 1][k] - p[n - 2][k])];
+    const mix = (a, b, c, wa, wb, wc) => [0, 1].map((k) => (wa * a[k] + wb * b[k] + wc * c[k]) / (wa + wb + wc)).join(' ');
+    for (let i = 1; i < n; i++) {
+      const a = q[i], b = q[i + 1];
+      d += 'C' + mix(a, b, b, 2, 1, 0) + ' ' + mix(a, b, b, 1, 2, 0) + ' ' + mix(a, b, q[i + 2], 1, 4, 1);
     }
     return d;
   }
