@@ -30,15 +30,14 @@ test('fair weighting keeps the trend nearer the newer of two readings', () => {
   assert.ok(Math.abs(C.trend(list)[1].trend - 85.4286) < 1e-3);
   assert.ok(Math.abs(C.trend(list, 0.25, false)[1].trend - 85.75) < 1e-9);
 });
-test('curve keeps the end points, stays in range and has no corners', () => {
-  const d = C.curve([[0, 10], [3, 0], [6, 8], [9, 5]]);
+test('curve passes through every point and has no corners, even with gaps', () => {
+  const given = [[0, 10], [1, 0], [6, 8], [7, 5], [15, 6]];
+  const d = C.curve(given);
   const n = d.slice(1).split(/[C ]/).map(Number);
   const pts = n.reduce((a, v, i) => (i % 2 ? a : a.concat([[v, n[i + 1]]])), []);
-  assert.deepStrictEqual(pts[0], [0, 10]);
-  assert.deepStrictEqual(pts[pts.length - 1], [9, 5]);
-  assert.ok(pts.every((q) => q[1] >= 0 && q[1] <= 10));
-  for (let i = 3; i < pts.length - 1; i += 3) {
-    for (const k of [0, 1]) assert.ok(Math.abs((pts[i][k] - pts[i - 1][k]) - (pts[i + 1][k] - pts[i][k])) < 1e-9);
-  }
+  given.forEach((g, i) => assert.deepStrictEqual(pts[i * 3], g));
+  const slope = (a, b) => (b[1] - a[1]) / (b[0] - a[0]);
+  for (let i = 3; i < pts.length - 1; i += 3) assert.ok(Math.abs(slope(pts[i - 1], pts[i]) - slope(pts[i], pts[i + 1])) < 1e-9);
   assert.strictEqual(C.curve([[1, 2]]), 'M1 2');
+  assert.ok(!C.curve([[0, 1], [2, 3]]).includes('NaN'));
 });

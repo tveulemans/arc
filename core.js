@@ -54,18 +54,31 @@
     }
     return [min, max];
   }
-  /* SVG path for [x, y] points (x rising): a cubic B-spline. Direction and bend change gradually, with no
-   * corners and no overshoot. It starts and ends on the end points and passes close to the others. */
+  /* SVG path for [x, y] points (x rising): a natural cubic spline. It passes through every point,
+   * with no corners and no sudden change of bend. Uneven gaps between points are allowed. */
   function curve(p) {
     if (!p.length) return '';
     let d = 'M' + p[0][0] + ' ' + p[0][1];
-    if (p.length < 2) return d;
     const n = p.length;
-    const q = [[0, 1].map((k) => 2 * p[0][k] - p[1][k]), ...p, [0, 1].map((k) => 2 * p[n - 1][k] - p[n - 2][k])];
-    const mix = (a, b, c, wa, wb, wc) => [0, 1].map((k) => (wa * a[k] + wb * b[k] + wc * c[k]) / (wa + wb + wc)).join(' ');
-    for (let i = 1; i < n; i++) {
-      const a = q[i], b = q[i + 1];
-      d += 'C' + mix(a, b, b, 2, 1, 0) + ' ' + mix(a, b, b, 1, 2, 0) + ' ' + mix(a, b, q[i + 2], 1, 4, 1);
+    if (n < 2) return d;
+    const h = [], slope = [];
+    for (let i = 0; i < n - 1; i++) {
+      h.push(p[i + 1][0] - p[i][0]);
+      slope.push((p[i + 1][1] - p[i][1]) / h[i]);
+    }
+    /* Second derivatives at the points, zero at both ends (tridiagonal system). */
+    const bend = new Array(n).fill(0), diag = [], rhs = [];
+    for (let i = 1; i < n - 1; i++) {
+      const w = i > 1 ? h[i - 1] / diag[i - 1] : 0;
+      diag[i] = 2 * (h[i - 1] + h[i]) - w * h[i - 1];
+      rhs[i] = 6 * (slope[i] - slope[i - 1]) - w * (rhs[i - 1] || 0);
+    }
+    for (let i = n - 2; i > 0; i--) bend[i] = (rhs[i] - h[i] * bend[i + 1]) / diag[i];
+    for (let i = 0; i < n - 1; i++) {
+      const third = h[i] / 3;
+      const out = slope[i] - h[i] * (2 * bend[i] + bend[i + 1]) / 6;
+      const into = slope[i] + h[i] * (bend[i] + 2 * bend[i + 1]) / 6;
+      d += 'C' + (p[i][0] + third) + ' ' + (p[i][1] + out * third) + ' ' + (p[i + 1][0] - third) + ' ' + (p[i + 1][1] - into * third) + ' ' + p[i + 1][0] + ' ' + p[i + 1][1];
     }
     return d;
   }
